@@ -10,10 +10,114 @@
     </style>
 
     <body>
+        <div id="parent">
+
+        <div id="background">
+            <svg width="100%" height="100%">
+                <circle id="circle" cx="50%" cy="50%" r="100" fill="#F0AF6C"></circle>
+            </svg>
+        </div>
+        <div id="lyrics"><p id=lyricText>On & On - Cartoon Jeja ft. Daniel Levi</p></div>
+        <div id="controls">
+            <audio id="musicPlayer">
+                
+            </audio>
+            <button id="playBtn">Play</button>
+            <button id="pauseBtn">Pause</button>
+        </div>
+
+    </div>
+
 
     </body>
 
     <script>
+         const lyricText = document.querySelector('#lyricText');
+    const musicPlayer = document.querySelector('#musicPlayer');
+    const playBtn = document.querySelector('#playBtn');
+    const pauseBtn = document.querySelector('#pauseBtn');
+    const circle = document.querySelector('#circle');
+    
+
+    const audioContext = new AudioContext();
+    const audioSource = audioContext.createMediaElementSource(musicPlayer);
+    const analyser = audioContext.createAnalyser();
+    const frequencyData = new Uint8Array(analyser.frequencyBinCount);
+    audioSource.connect(analyser);
+    analyser.connect(audioContext.destination);
+
+
+
+    let currentWordIndex = 0;
+    let lyricInterval;
+
+    fetch("on&on.lrc")
+        .then(function(response) {
+            response.text().then(function(text) {
+                const lrcText = text;
+                const lines = lrcText.split("\n");
+                const lyrics = [];
+
+                for (let i = 0; i < lines.length; i++) {
+                    const currentLine = lines[i];
+                    const timestamp = currentLine.slice(1,9);
+                    const lyric = currentLine.slice(11);
+                    const parts = timestamp.split(":");
+                    const total = Number(parts[0]) * 60 + Number(parts[1]);
+
+
+                    lyrics.push([lyric, total]);
+                }
+
+                playBtn.addEventListener("click", function() {
+                    audioContext.resume();
+                    musicPlayer.play();
+                    circle.style.display = "block";
+
+
+
+                    if (lyricInterval === undefined) {
+                        lyricInterval = setInterval(function() {
+                             let sum = 0;
+                             analyser.getByteFrequencyData(frequencyData);
+
+                            for (let i = 0; i < frequencyData.length; i++) {
+                                sum += frequencyData[i];
+                            }
+                            let average = sum / frequencyData.length;
+
+                            let newRadius = average * 3;
+                            
+                            console.log(Array.from(frequencyData));
+                            circle.setAttribute("r", newRadius);
+                            console.log(newRadius);
+
+                        if (currentWordIndex < lyrics.length) {
+                            if (musicPlayer.currentTime >= lyrics[currentWordIndex][1]) {
+                                lyricText.textContent = lyrics[currentWordIndex][0];
+                                currentWordIndex++;
+                            }
+            
+                        } else {
+                            clearInterval(lyricInterval);
+                            lyricInterval = undefined;
+                            currentWordIndex = 0;
+                        }
+
+                        }, 30)
+                    }
+                })
+
+    pauseBtn.addEventListener("click", function() {
+        musicPlayer.pause();
+        clearInterval(lyricInterval);
+        lyricInterval = undefined;
+    })
+
+                console.log(lyrics);
+
+            })
+        });
 
 
     </script>
