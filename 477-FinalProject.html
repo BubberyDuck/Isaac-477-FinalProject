@@ -20,7 +20,7 @@
         <div id="lyrics"><p id=lyricText>On & On - Cartoon Jeja ft. Daniel Levi</p></div>
         <div id="controls">
             <audio id="musicPlayer">
-                
+                <source src="onandon.mp3" type ="audio/mpeg">
             </audio>
             <button id="playBtn">Play</button>
             <button id="pauseBtn">Pause</button>
@@ -32,7 +32,7 @@
     </body>
 
     <script>
-         const lyricText = document.querySelector('#lyricText');
+    const lyricText = document.querySelector('#lyricText');
     const musicPlayer = document.querySelector('#musicPlayer');
     const playBtn = document.querySelector('#playBtn');
     const pauseBtn = document.querySelector('#pauseBtn');
@@ -51,7 +51,7 @@
     let currentWordIndex = 0;
     let lyricInterval;
 
-    fetch("on&on.lrc")
+    fetch("onandon.lrc")
         .then(function(response) {
             response.text().then(function(text) {
                 const lrcText = text;
