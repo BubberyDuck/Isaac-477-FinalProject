@@ -7,6 +7,37 @@
 
     <style>
 
+    body {
+    margin: 0;
+    overflow: hidden;
+}
+
+    #controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20px;
+    width: fit-content;
+    margin-inline: auto;
+    z-index: 4;
+}
+
+    #lyrics {
+        position: absolute;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    #lyricText {
+        text-shadow:
+            2px 0px rgba(255, 0, 0, 0.5),
+            -2px 0px rgba(0, 255, 255, 0.5);
+    }
+
     </style>
 
     <body>
@@ -49,9 +80,10 @@
 
 
     let currentWordIndex = 0;
+    let currentLineIndex = 0;
     let lyricInterval;
 
-    fetch("onandon.lrc")
+    fetch("onandonE.lrc")
         .then(function(response) {
             response.text().then(function(text) {
                 const lrcText = text;
@@ -60,13 +92,52 @@
 
                 for (let i = 0; i < lines.length; i++) {
                     const currentLine = lines[i];
-                    const timestamp = currentLine.slice(1,9);
-                    const lyric = currentLine.slice(11);
-                    const parts = timestamp.split(":");
-                    const total = Number(parts[0]) * 60 + Number(parts[1]);
+                    const firstEndPosition = currentLine.indexOf("]");
+                    const firstTimeStamp = currentLine.slice(1, firstEndPosition);
+                    const firstWord = currentLine.slice(firstEndPosition + 2);
+                    const firstSpacePosition = firstWord.indexOf(" ");
+                    const firstWordOnly = firstWord.slice(0, firstSpacePosition);
+
+                    const firstParts = firstTimeStamp.split(":");
+                    const firstTotal = Number(firstParts[0]) * 60 + Number(firstParts[1]);
+
+                    lyrics.push([firstWordOnly, firstTotal, i]);
+
+                    let searchPosition = 0;
+
+                    while (currentLine.indexOf("<", searchPosition) !== -1) {
+                        const startPosition = currentLine.indexOf("<", searchPosition);
+                        const endPosition = currentLine.indexOf(">", startPosition);
+                        const nextTagPosition = currentLine.indexOf("<", endPosition + 1);
+
+                        const spacePosition = currentLine.indexOf(" ", endPosition);
+                        const wordEnd = currentLine.indexOf(" ", spacePosition + 1);
+
+                        let word;
+
+                        if (wordEnd === -1) {
+                            word = currentLine.slice(spacePosition + 1);
+                            searchPosition = currentLine.length
+                        } else {
+                            word = currentLine.slice(spacePosition + 1, wordEnd);
+                            searchPosition = wordEnd + 1;
+                        }
+
+                        if (nextTagPosition === -1 && endPosition === currentLine.length - 1) {
+                            break;
+                        }
 
 
-                    lyrics.push([lyric, total]);
+                        const timestamp = currentLine.slice(startPosition + 1, endPosition);
+                        searchPosition = endPosition + 1;
+
+                        const parts = timestamp.split(":");
+                        const total = Number(parts[0]) * 60 + Number(parts[1]);
+
+                        lyrics.push([word, total, i]);
+                        console.log(word);
+
+                    }
                 }
 
                 playBtn.addEventListener("click", function() {
@@ -94,7 +165,11 @@
 
                         if (currentWordIndex < lyrics.length) {
                             if (musicPlayer.currentTime >= lyrics[currentWordIndex][1]) {
-                                lyricText.textContent = lyrics[currentWordIndex][0];
+                                if (lyrics[currentWordIndex][2] !== currentLineIndex) {
+                                    lyricText.textContent = "";
+                                    currentLineIndex = lyrics[currentWordIndex][2];
+                                }
+                                lyricText.textContent += " " + lyrics[currentWordIndex][0];
                                 currentWordIndex++;
                             }
             
@@ -102,6 +177,7 @@
                             clearInterval(lyricInterval);
                             lyricInterval = undefined;
                             currentWordIndex = 0;
+                            currentLineIndex = 0;
                         }
 
                         }, 30)
