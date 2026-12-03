@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <title>477 Final Project</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Story+Script&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
@@ -10,8 +13,13 @@
     body {
     margin: 0;
     overflow: hidden;
-}
+    }
 
+    p {
+        font-family: "Story Script", sans-serif;
+        font-weight: 400;
+        font-size: 50px;
+    }
     #controls {
     position: absolute;
     left: 0;
@@ -20,7 +28,7 @@
     width: fit-content;
     margin-inline: auto;
     z-index: 4;
-}
+    }
 
     #lyrics {
         position: absolute;
@@ -33,9 +41,21 @@
     }
 
     #lyricText {
+        color: white;
         text-shadow:
             2px 0px rgba(255, 0, 0, 0.5),
             -2px 0px rgba(0, 255, 255, 0.5);
+
+        transition: opacity 0.25s ease;
+    }
+
+    .sung {
+        opacity: 0.5s;
+    }
+
+    .current {
+        opacity: 1;
+        color: #e6cf97;
     }
 
     </style>
@@ -44,15 +64,13 @@
         <div id="parent">
 
         <div id="background">
-            <svg width="100%" height="100%">
-                <circle id="circle" cx="50%" cy="50%" r="100" fill="#F0AF6C"></circle>
-            </svg>
         </div>
-        <div id="lyrics"><p id=lyricText>On & On - Cartoon Jeja ft. Daniel Levi</p></div>
+        <div id="lyrics"><p id=lyricText> </p></div>
         <div id="controls">
-            <audio id="musicPlayer">
-                <source src="onandon.mp3" type ="audio/mpeg">
-            </audio>
+            <audio id="musicPlayer" src ="onandonI.mp3"></audio>
+            <audio id="dryVocals" src ="onandonDRY.wav"></audio>
+            <audio id ="vocalFX" src ="onandonFX.wav"></audio>
+            <audio id ="backingVocals" src ="onandonGANG.wav"></audio>
             <button id="playBtn">Play</button>
             <button id="pauseBtn">Pause</button>
         </div>
@@ -63,25 +81,108 @@
     </body>
 
     <script>
-    const lyricText = document.querySelector('#lyricText');
+
     const musicPlayer = document.querySelector('#musicPlayer');
+    const dryVocals = document.querySelector('#dryVocals');
+    const vocalFX = document.querySelector('#vocalFX');
+    const backingVocals = document.querySelector('#backingVocals');
+
+    const lyricText = document.querySelector('#lyricText');
     const playBtn = document.querySelector('#playBtn');
     const pauseBtn = document.querySelector('#pauseBtn');
     const circle = document.querySelector('#circle');
     
 
+    /*Personal audio players for each track*/
     const audioContext = new AudioContext();
-    const audioSource = audioContext.createMediaElementSource(musicPlayer);
-    const analyser = audioContext.createAnalyser();
-    const frequencyData = new Uint8Array(analyser.frequencyBinCount);
-    audioSource.connect(analyser);
-    analyser.connect(audioContext.destination);
+    let audioBuffers = {};
+    let audioSources = {};
+    let isPlaying = false;
+    let startTime = 0;
+    let vocalOffset = 0.28;
+    let pausedAt = 0;
+
+    //Particle system
+    let particles = [];
+    let lastParticleTime = 0;
+    let nextParticleDelay = 500;
+
+    function createParticle() {
+    let particle = {
+        x: random(width),
+        y: height,
+        size: random(5, 10),
+        speed: random(1, 3)
+    };
+
+    particles.push(particle);
+}
+
+    async function loadAudio(name, file) {
+        const response = await fetch(file);
+        const arrayBuffer = await response.arrayBuffer();
+        audioBuffers[name] = await audioContext.decodeAudioData(arrayBuffer);
+    }
+
+    async function loadAllAudio() {
+        await Promise.all([
+            loadAudio("instrumental", "onandonI.mp3"),
+            loadAudio("dryVocals", "onandonDRY.wav"),
+            loadAudio("vocalFX", "onandonFX.wav"),
+            loadAudio("backingVocals", "onandonGANG.wav")
+        ]);
+
+        console.log("All audio files loaded!");
+    }
+
+    loadAllAudio();
 
 
+    const analysers = {
+        instrumental: audioContext.createAnalyser(),
+        dryVocals: audioContext.createAnalyser(),
+        vocalFX: audioContext.createAnalyser(),
+        backingVocals: audioContext.createAnalyser()
+    };
+
+    const frequencyData = {
+        instrumental: new Uint8Array(analysers.instrumental.frequencyBinCount),
+        dryVocals: new Uint8Array(analysers.dryVocals.frequencyBinCount),
+        vocalFX: new Uint8Array(analysers.vocalFX.frequencyBinCount),
+        backingVocals: new Uint8Array(analysers.backingVocals.frequencyBinCount)
+    }
+
+    for (let name in analysers) {
+        analysers[name].connect(audioContext.destination);
+    }
+
+    function startAllAudio() {
+        const trackNames = ["instrumental", "dryVocals", "vocalFX", "backingVocals"];
+        const startAt = audioContext.currentTime + 0.05;
+
+        startTime = startAt - pausedAt;
+        isPlaying = true;
+
+        for (let name of trackNames) {
+            audioSources[name] = audioContext.createBufferSource();
+            audioSources[name].buffer = audioBuffers[name];
+            audioSources[name].connect(analysers[name]);
+            console.log("Starting track:", name);
+            audioSources[name].onended = function() {
+    console.log(name, "finished playing");
+};
+            if (name === "instrumental") {
+                audioSources[name].start(startAt, pausedAt);
+            } else {
+                audioSources[name].start(startAt + vocalOffset, pausedAt);
+            }
+        }
+    }
 
     let currentWordIndex = 0;
     let currentLineIndex = 0;
     let lyricInterval;
+    let isTransitioning = false;
 
     fetch("onandonE.lrc")
         .then(function(response) {
@@ -135,41 +236,68 @@
                         const total = Number(parts[0]) * 60 + Number(parts[1]);
 
                         lyrics.push([word, total, i]);
-                        console.log(word);
+                        
 
                     }
                 }
 
-                playBtn.addEventListener("click", function() {
-                    audioContext.resume();
-                    musicPlayer.play();
-                    circle.style.display = "block";
 
+
+
+                playBtn.addEventListener("click", function() {
+                    if (isPlaying) return;
+                    audioContext.resume().then(function() {
+                        startAllAudio();
+                    });
 
 
                     if (lyricInterval === undefined) {
                         lyricInterval = setInterval(function() {
-                             let sum = 0;
-                             analyser.getByteFrequencyData(frequencyData);
+                            let sum = 0;
+                            analysers.instrumental.getByteFrequencyData(frequencyData.instrumental);
+                            analysers.dryVocals.getByteFrequencyData(frequencyData.dryVocals);
+                            analysers.vocalFX.getByteFrequencyData(frequencyData.vocalFX);
+                            analysers.backingVocals.getByteFrequencyData(frequencyData.backingVocals);
 
-                            for (let i = 0; i < frequencyData.length; i++) {
-                                sum += frequencyData[i];
+                            for (let i = 0; i < frequencyData.instrumental.length; i++) {
+                                sum += frequencyData.instrumental[i];
                             }
-                            let average = sum / frequencyData.length;
+                            let average = sum / frequencyData.instrumental.length;
 
-                            let newRadius = average * 3;
-                            
-                            console.log(Array.from(frequencyData));
-                            circle.setAttribute("r", newRadius);
-                            console.log(newRadius);
+                        let currentTime = audioContext.currentTime - startTime;
 
                         if (currentWordIndex < lyrics.length) {
-                            if (musicPlayer.currentTime >= lyrics[currentWordIndex][1]) {
+                            if (currentTime >= lyrics[currentWordIndex][1] && !isTransitioning) {
                                 if (lyrics[currentWordIndex][2] !== currentLineIndex) {
-                                    lyricText.textContent = "";
+                                    isTransitioning = true;
+
+                                    lyricText.style.opacity = "0";
+                                    const newWord = lyrics[currentWordIndex][0];
+                                    setTimeout(function() {
+                                        lyricText.textContent = "";
+                                        const wordSpan = document.createElement("span");
+                                        wordSpan.textContent = newWord;
+                                        wordSpan.classList.add("current");
+                                        lyricText.appendChild(wordSpan);
+                                        lyricText.style.opacity = "1";
+
+                                        setTimeout(function() {
+                                        isTransitioning = false;
+                                        }, 100);
+
+                                    }, 100)
                                     currentLineIndex = lyrics[currentWordIndex][2];
+                                } else {
+                                    const previousWord = lyricText.querySelector(".current");
+
+                                    if (previousWord) {
+                                        previousWord.classList.replace("current", "sung");
+                                    }
+                                    const wordSpan = document.createElement("span");
+                                    wordSpan.textContent = " " + lyrics[currentWordIndex][0];
+                                    wordSpan.classList.add("current");
+                                    lyricText.appendChild(wordSpan);
                                 }
-                                lyricText.textContent += " " + lyrics[currentWordIndex][0];
                                 currentWordIndex++;
                             }
             
@@ -185,12 +313,20 @@
                 })
 
     pauseBtn.addEventListener("click", function() {
-        musicPlayer.pause();
+        if (!isPlaying) return;
+
+        pausedAt = audioContext.currentTime - startTime;
+
+        for (let name in audioSources) {
+            audioSources[name].stop();
+        }
+        isPlaying = false;
+
         clearInterval(lyricInterval);
         lyricInterval = undefined;
+
     })
 
-                console.log(lyrics);
 
             })
         });
@@ -198,5 +334,253 @@
 
     </script>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <script src="sketch.js"></script>
+
+    <script>
+
+        function setup () {
+            createCanvas(windowWidth, windowHeight);
+        }
+
+        function draw() {
+            analysers.instrumental.getByteFrequencyData(frequencyData.instrumental);
+            analysers.dryVocals.getByteFrequencyData(frequencyData.dryVocals);
+            analysers.vocalFX.getByteFrequencyData(frequencyData.vocalFX);
+            analysers.backingVocals.getByteFrequencyData(frequencyData.backingVocals);
+            
+            
+            let third = Math.floor(frequencyData.instrumental.length / 3);
+
+            let lowSum = 0;
+
+            for (let i = 0; i < third; i++) {
+                lowSum += frequencyData.instrumental[i];
+            }
+
+            let lowAverage = lowSum / third;
+
+            let midSum = 0;
+
+            for (let i = third; i < third * 2; i++) {
+                midSum += frequencyData.instrumental[i];
+            }
+
+            let midAverage = midSum / third;
+
+            let highSum = 0;
+
+            for (let i = third * 2; i < frequencyData.instrumental.length; i++) {
+                highSum += frequencyData.instrumental[i];
+            }
+
+            let highAverage = highSum / (frequencyData.instrumental.length - third * 2);
+
+            let dryVocalSum = 0;
+
+            for (let i = 0; i < frequencyData.dryVocals.length; i++) {
+                dryVocalSum += frequencyData.dryVocals[i];
+            }
+
+            let dryVocalAverage = dryVocalSum / frequencyData.dryVocals.length;
+
+            let vocalFXsum = 0;
+
+            for (let i = 0; i < frequencyData.vocalFX.length; i++) {
+                vocalFXsum += frequencyData.vocalFX[i];
+            }
+
+            let vocalFXAverage = vocalFXsum / frequencyData.vocalFX.length;
+
+            let backingVocalSum = 0;
+
+            for (let i = 0; i < frequencyData.backingVocals.length; i++) {
+                backingVocalSum += frequencyData.backingVocals[i];
+            }
+
+            let backingVocalAverage = backingVocalSum / frequencyData.backingVocals.length;
+
+
+            /*console.log(lowAverage,midAverage,highAverage);*/
+
+            background(0);
+
+
+            // Low frequencies (Radial Visualizer)
+            fill(255, 120, 40);
+            noStroke();
+
+            let bassSize = lowAverage * 5;
+
+            push();
+            translate(width / 2, height / 2);
+            stroke(255, 120, 40);
+            strokeWeight(3);
+
+            beginShape();
+            noFill();
+    
+            for (let i = 0; i < 360; i += 5) {
+                let halfIndex = i <= 180 ? i : 360 - i;
+                let frequencyIndex = 1 + Math.floor((halfIndex / 180) * (third - 2));
+                let lineSize = frequencyData.instrumental[frequencyIndex] * 0.75;
+                let angle = radians(i);
+                let radius = 80 + lineSize;
+                let x = cos(angle) * radius;
+                let y = sin(angle) * radius;
+                curveVertex(x,y);
+                
+            }
+       
+            endShape(CLOSE);
+            pop();
+
+
+            // Mid frequencies (Particle Visualizer)
+            if (millis() - lastParticleTime > nextParticleDelay) {
+                createParticle();
+
+                lastParticleTime = millis();
+                nextParticleDelay = random(100, 500);
+            }
+
+            for (let particle of particles) {
+                noStroke();
+                fill(100, 100, 255, 100);
+
+                let pulseSize = particle.size + midAverage * 0.12;
+
+                ellipse(particle.x, particle.y, pulseSize);
+                particle.y -= particle.speed;
+
+                if (particle.y < 0) {
+                    particles.splice(particles.indexOf(particle), 1);
+                }
+
+            }
+
+          
+
+
+            
+
+            // High frequencies
+            let glowIntensity = map(highAverage, 0, 0.10, 0, 120);
+            noFill();
+
+            let gradient = drawingContext.createRadialGradient(
+                width / 2, height / 2, width * 0.35,
+                width / 2, height / 2, width * 0.75
+            );
+
+            gradient.addColorStop(0, "rgba(0, 220, 255, 0)");
+            gradient.addColorStop(1, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);;
+
+            drawingContext.fillStyle = gradient;
+            drawingContext.fillRect(0, 0, width, height);
+
+            // Top edge
+            let topGlow = drawingContext.createLinearGradient(0, 0, 0, 80);
+            topGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
+            topGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+
+            // Bottom edge
+            let bottomGlow = drawingContext.createLinearGradient(0, height, 0, height - 80);
+            bottomGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
+            bottomGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+
+            // Left edge
+            let leftGlow = drawingContext.createLinearGradient(0, 0, 80, 0);
+            leftGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
+            leftGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+
+            // Right edge
+            let rightGlow = drawingContext.createLinearGradient(width, 0, width - 80, 0);
+            rightGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
+            rightGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+
+            drawingContext.fillStyle = topGlow;
+            drawingContext.fillRect(0, 0, width, 80);
+
+            drawingContext.fillStyle = bottomGlow;
+            drawingContext.fillRect(0, height - 80, width, 80);
+
+            drawingContext.fillStyle = leftGlow;
+            drawingContext.fillRect(0, 0, 80, height);
+
+            drawingContext.fillStyle = rightGlow;
+            drawingContext.fillRect(width - 80, 0, 80, height);
+
+
+            //Dry Vocals (Frequency Bar)
+            fill(80, 160, 255);
+            noStroke();
+
+            let barWidth = 4;
+            let spacing = 3;
+            let barCount = 64;
+            let step = Math.floor(300 / barCount);
+            let totalWidth = barCount * (barWidth + spacing);
+            let startX = (width - totalWidth) / 2;
+
+            for (let i = 0; i < barCount; i++) {
+                let frequencyIndex = i * step;
+                let amplitude = frequencyData.dryVocals[frequencyIndex];
+                let barHeight = map(amplitude, 0, 255, 0, 150);
+
+                let x = startX + i * (barWidth + spacing);
+                let y = height / 2 - barHeight / 2;
+
+                rect(x, y, barWidth, barHeight);
+            }
+
+            stroke(80, 160, 255);
+            strokeWeight(2);
+            line(startX, height / 2, startX + totalWidth, height / 2);
+            
+
+            //Vocal FX (Frequency Bar)
+            fill(180, 100, 255);
+            noStroke();
+
+            for (let i = 0; i < barCount; i++) {
+                let frequencyIndex = i * step;
+                let amplitude = frequencyData.vocalFX[frequencyIndex];
+                let barHeight = map(amplitude, 0, 255, 0, 150);
+
+                let x = startX + i * (barWidth + spacing);
+                let y = height / 2 - barHeight / 2;
+
+                rect(x, y, barWidth, barHeight);
+            }
+
+            stroke(180, 100, 255);
+            strokeWeight(2);
+            line(startX, height / 2, startX + totalWidth, height / 2);
+            
+
+            //Backing Vocals (Frequency Bar)
+            fill(225, 200, 50);
+            noStroke();
+
+
+            for (let i = 0; i < barCount; i++) {
+                let frequencyIndex = i * step;
+                let amplitude = frequencyData.backingVocals[frequencyIndex];
+                let barHeight = map(amplitude, 0, 255, 0, 150);
+
+                let x = startX + i * (barWidth + spacing);
+                let y = height / 2 - barHeight / 2;
+
+                rect(x, y, barWidth, barHeight);
+            }
+
+            stroke(180, 100, 255);
+            strokeWeight(2);
+            line(startX, height / 2, startX + totalWidth, height / 2);
+
+        }
+
+    </script>
 
 </head>
