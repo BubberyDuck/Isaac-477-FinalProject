@@ -1125,29 +1125,29 @@
                 );
 
                 gradient.addColorStop(0, "rgba(0, 220, 255, 0)");
-                gradient.addColorStop(1, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);;
+                gradient.addColorStop(1, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.02})`);;
 
                 drawingContext.fillStyle = gradient;
                 drawingContext.fillRect(0, 0, width, height);
 
                 // Top edge
                 let topGlow = drawingContext.createLinearGradient(0, 0, 0, 80);
-                topGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                topGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.02})`);
                 topGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
                 // Bottom edge
                 let bottomGlow = drawingContext.createLinearGradient(0, height, 0, height - 80);
-                bottomGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                bottomGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.02})`);
                 bottomGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
                 // Left edge
                 let leftGlow = drawingContext.createLinearGradient(0, 0, 80, 0);
-                leftGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                leftGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.02})`);
                 leftGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
                 // Right edge
                 let rightGlow = drawingContext.createLinearGradient(width, 0, width - 80, 0);
-                rightGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                rightGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.02})`);
                 rightGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
                 drawingContext.fillStyle = topGlow;
