@@ -2,36 +2,208 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>477 Final Project</title>
+    <title>477 Final Project - Music Visualizer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Story+Script&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Story+Script&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <style>
 
     body {
-    margin: 0;
-    overflow: hidden;
+        margin: 0;
+        overflow: hidden;
     }
+    canvas {
+    outline: 2px solid red;
+}
 
     p {
         font-family: "Story Script", sans-serif;
         font-weight: 400;
-        font-size: 50px;
+        font-size: 85px;
     }
+
+    #loadingMessage {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+
+        font-family: "Story Script", sans-serif;
+        font-size: 24px;
+        color: white;
+        text-shadow:
+            0 0 5px cyan,
+            0 0 10px purple;
+
+        z-index: 10;
+        pointer-events: none;
+    }
+
+    #parent {
+        position: relative;
+    }
+
+
     #controls {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 20px;
-    width: fit-content;
-    margin-inline: auto;
-    z-index: 4;
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        top: auto;
+        transform: translateX(-50%);
+        width: max-content;
+        z-index: 10;
+    }
+
+    #credits {
+        font-size: 0.8rem;
+        color: white;
+    }
+
+    #menuArrow {
+        display: inline-block;
+        font-size: 18px;
+        margin-left: 8px;
+        transition: transform 0.4s ease;
+    }
+
+    #menuBtn {
+        background: rgba(15, 10, 35, 0.85);
+        color: white;
+        border: 1px solid rgba(170, 100, 255, 0.7);
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-size: 15px;
+        letter-spacing: 1px;
+        cursor: pointer;
+        box-shadow: 0 0 12px rgba(150, 70, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    #menuBtn:hover {
+        box-shadow: 0 0 20px rgba(170, 100, 255, 0.7);
+        border-color: rgba(210, 160, 255, 1);
+        background: rgba(40, 20, 75, 0.95);
+    }
+
+    #playBtn, #pauseBtn {
+        background: rgba(15, 10, 35, 0.85);
+        color: white;
+        border: 1px solid rgba(170, 100, 255, 0.7);
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-size: 14px;
+        letter-spacing: 1px;
+        cursor: pointer;
+        box-shadow: 0 0 12px rgba(150, 70, 255, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    #playBtn:hover, #pauseBtn:hover {
+        box-shadow: 0 0 20px rgba(170, 100, 255, 0.7);
+        border-color: rgba(210, 160, 255, 1);
+        background: rgba(40, 20, 75, 0.95);
+    }
+
+    #audioMenu {
+        display: none;
+        background: rgba(12, 8, 30, 0.92);
+        border: 1px solid rgba(150, 90, 255, 0.5);
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 10px;
+        box-shadow: 0 0 18px rgba(120, 60, 255, 0.25);
+        backdrop-filter: blur(12px);
+    }
+
+    #trackControls {
+        border-top: 1px solid rgba(170, 100, 255, 0.25);
+        margin-top: 12px;
+        padding-top: 12px;
+    }
+
+    label, button, #credits {
+        font-family: "Patrick Hand", cursive;
+        font-weight: 400;
+        font-style: normal;
+    }
+    
+    #trackControls label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: white;
+        font-size: 14px;
+        padding: 8px 0;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    #trackControls label {
+        padding: 10px 8px;
+        border-radius: 8px;
+        transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    #trackControls label:hover {
+        background: rgba(150, 90, 255, 0.12);
+    }
+
+    #trackControls input[type="checkbox"] {
+        appearance: none;
+        width: 38px;
+        height: 20px;
+        background: rgba(70, 70, 90, 0.8);
+        border-radius: 20px;
+        position: relative;
+        cursor: pointer;
+        transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #trackControls input[type="checkbox"]::before {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: white;
+        border-radius: 50%;
+        top: 3px;
+        left: 3px;
+        transition: transform 0.3s ease;
+    }
+
+    #trackControls input[type="checkbox"]:checked::before {
+        transform: translateX(18px);
+    }
+
+    #trackControls input[type="checkbox"]:checked#instrumentalToggle {
+        background-color: rgb(255, 120, 40);
+        box-shadow: none;
+    }
+
+    #trackControls input[type="checkbox"]:checked#dryVocalsToggle {
+        background-color: rgb(80, 160, 255);
+        box-shadow: none;
+    }
+
+    #trackControls input[type="checkbox"]:checked#vocalFXToggle {
+        background-color: rgb(170, 100, 255);
+        box-shadow: none;
+    }
+
+    #trackControls input[type="checkbox"]:checked#backingVocalsToggle {
+        background-color: rgb(255, 200, 60);
+        box-shadow: none;
+    }
+
+    #instrumentalToggle:checked {
+        background: rgb(255, 120, 40);
+        box-shadow: none;
     }
 
     #lyrics {
-        position: absolute;
+        position: fixed;
         z-index: 2;
         width: 100%;
         height: 100%;
@@ -41,12 +213,41 @@
     }
 
     #lyricText {
+        font-size: clamp(18px, 3vw, 82px);
+        font-weight: 600;
         color: white;
         text-shadow:
-            2px 0px rgba(255, 0, 0, 0.5),
-            -2px 0px rgba(0, 255, 255, 0.5);
+            2px 0px rgba(255, 0, 0, 0.7),
+            -2px 0px rgba(0, 255, 255, 0.7),
+            0 0 12px rgba(255, 255, 255, 0.8),
+            0 0 25px rgba(180, 120, 255, 0.6);
 
         transition: opacity 0.25s ease;
+    }
+
+    @keyframes lyricAppear {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .lyric-animate {
+        animation: lyricAppear 0.35s ease-out;
+    }
+
+    .word-animate {
+        display: inline-block;
+        margin-left: 0.25em;
+        animation: lyricAppear 0.35s ease-out;
+    }
+
+    .last-word {
+        margin-left: 0;
     }
 
     .sung {
@@ -55,7 +256,18 @@
 
     .current {
         opacity: 1;
-        color: #e6cf97;
+        color: #76c263;
+    }
+
+    #audioMenu {
+        display: none;
+    }
+
+    @media (max-width: 600px) {
+        #controls {
+            top: 20px;
+            bottom: auto;
+        }
     }
 
     </style>
@@ -65,14 +277,41 @@
 
         <div id="background">
         </div>
+        <p id="loadingMessage">Loading audio tracks...</p>
         <div id="lyrics"><p id=lyricText> </p></div>
         <div id="controls">
             <audio id="musicPlayer" src ="onandonI.mp3"></audio>
             <audio id="dryVocals" src ="onandonDRY.wav"></audio>
             <audio id ="vocalFX" src ="onandonFX.wav"></audio>
             <audio id ="backingVocals" src ="onandonGANG.wav"></audio>
-            <button id="playBtn">Play</button>
-            <button id="pauseBtn">Pause</button>
+
+            <button id="menuBtn">Audio Controls <span id="menuArrow">▼</span></button>
+            <div id="audioMenu">
+                <div id="playbackControls">
+                    <button id="playBtn">Play</button>
+                    <button id="pauseBtn">Pause</button>
+                </div>
+
+                <div id="trackControls">
+                    <label>
+                        <input type="checkbox" id="instrumentalToggle" checked>
+                        Instrumental
+                    </label>
+                    <label>
+                        <input type="checkbox" id="dryVocalsToggle" checked>
+                        Dry Vocals
+                    </label>
+                    <label>
+                        <input type="checkbox" id="vocalFXToggle" checked>
+                        Vocal FX
+                    </label>
+                    <label>
+                        <input type="checkbox" id="backingVocalsToggle" checked>
+                        Backing Vocals
+                    </label>
+                </div>
+                <div id="credits">Song: Cartoon, Jéja - On & On (feat. Daniel Levi)</div>
+            </div>
         </div>
 
     </div>
@@ -81,23 +320,164 @@
     </body>
 
     <script>
+    /* STATEMENT */
+
+    /* 
+    Goal of final project was to make a music visualizer that displays the lyrics of the song word for word, as well as including visual elements that react to the music. Here's what I've utilized for this project:
+        -HTML 5 audio
+        -Web Audio API
+        -p5.JS
+
+    */
+
+    /* CHAT GPT MENTOR LINKS */
+
+    /*
+    0. https://chatgpt.com/share/6b1277d0-54c0-83e8-84ab-2312886b3482                   11. https://chatgpt.com/share/6b127834-4478-83e8-9783-0b109d43a4ca
+    1. https://chatgpt.com/share/6b1277bb-a274-83e8-a3c8-ce773ad12f04                   12. https://chatgpt.com/share/6b127842-5864-83e8-887f-82a31b1435fe
+    2. https://chatgpt.com/share/6b1277c4-c0d0-83e8-949a-88c956939dc7                   13. https://chatgpt.com/share/6b12784c-88a4-83e8-9e75-a1c83f3f5a6f
+    3. https://chatgpt.com/share/6b1277ea-52ac-83e8-a44e-8d9219c376a6                   14. https://chatgpt.com/share/6b127859-4f70-83e8-b489-6d62ad27cf53
+    4. https://chatgpt.com/share/6b1277f1-668c-83e8-a148-e29bb459cf2e                   15. https://chatgpt.com/share/6b127865-9474-83e8-b825-8b24cacaf0ef
+    5. https://chatgpt.com/share/6b1277f8-713c-83e8-8a7d-b465d4c92595                   16. https://chatgpt.com/share/6b127870-6cd0-83e8-ac73-f1a8a09fccf4
+    6. https://chatgpt.com/share/6b127802-b720-83e8-be8b-4d136a60c605                   17. https://chatgpt.com/share/6b127878-4910-83e8-b002-cb13ddfd441d
+    7. https://chatgpt.com/share/6b127809-2ff0-83e8-8a5d-3315cee9b1df                   18. https://chatgpt.com/share/6b127881-3b04-83e8-ada7-2ddb6cce56d4
+    8. https://chatgpt.com/share/6b127811-902c-83e8-91ec-ad7a9980970f                   19. https://chatgpt.com/share/6b12788b-5db4-83e8-83ad-3303f1f93f8f
+    9. https://chatgpt.com/share/6b127817-59a4-83e8-975f-ac6b47551446                   20. https://chatgpt.com/share/6b12788b-5db4-83e8-83ad-3303f1f93f8f
+    10. https://chatgpt.com/share/6b127827-20cc-83e8-bd0f-0a2e542f2b85                  21. https://chatgpt.com/share/6b12789e-f0ec-83e8-9e99-b93375dc9b29
+                                                                                        22. https://chatgpt.com/share/6b1278a8-0420-83e8-a0c1-17e2afbf11da
+    */
+
+    /* LOGIC STEPS */
+
+    /*
+    1. Create const variables of html elements for:
+        -Lyrics
+        -Music Player (technically one audio track for the instrumental, so technically should be called "instrumental"; had to rework LRC parser and didn't want to change this name for everytime I called it before the rework.)
+        -Dry Vocals (audio track for just the dry vocals.)
+        -Vocal FX (audio track for just the FX applied to the vocals)
+        -Backing Vocals (audio track for any backing vocals)
+        -Audio control button (Which opens a menu for the play/pause button and the toggles)
+        -Play Button
+        -Pause Button
+        -Toggles for the audio tracks
+
+    2. Set up functions for loading the audio:
+
+        -Because we're working with multiple audio tracks instead of one, we need a way to synchronize each audio track together so they play in sync. 
+
+        2a. Set up first function that upon startup of page, has the browser call in a fetch() request for all the audio tracks one at a time.
+
+        2b. Set up second function that then coordinates the loading of all audio files, while loading, have text flash on screen that says "loading audio tracks.""
+            -During load time, disable play button so that user doesn't press play early, which causes audio loading issues. 
+            -When all four tracks are loaded, let user know by flashing text that says "audio ready," then enable the play button.
+
+        2c. Create third function that hooks all of the audio tracks together, tracks the playback of each track, and creates an audio source that passes throuh the analyser.
+
+        2d. Though all the audio tracks are synchronized, the vocals come up a bit earlier than the instrumentals, so implement an offset for the vocals that delays it by a few milliseconds so that it matches with the instrumental.
+
+    3. In order to make visualizers, the utilization of the Web Audio API is crucial. This API allows us to extract the frequencies of the audio and turn it into usable data which will then be fed into our visualizer code.
+
+        3a. Create an analyser array for each audio track which gives us the frequency data.
+
+        3b. Create a track gain array for each audio track that allows us to control the volume of each track (This will just be used to mute certain parts of the track).
+
+        3c. Create a frequency data Array that uses data values from the analyser array which is then converted into usable data that can be connected to the visualizers.
+
+    4. Utilizing the fetch API, fetch the enhanced LRC file and its contents that contains the proper timestamps and lyrics. (The difference between a regular LRC file and an Enhanced LRC File is that the enhanced version stores the timestamps for EACH individual word, compared to the regular which only stores timestamps for each line in a song.)
+
+        4a. Create three variables that store:
+            -The LRC text (Will store the entire LRC file as a string)
+            -The lines (Will split the strings into individual lines)
+            -The lyrics (An empty array that will eventually contain the parsed words)
+
+        4b. Because an enhanced LRCs contents come out like this: "[00:11.218] Hold <00:11.602> me <00:11.988> close," we need a way to extract the usable parts without keeping the square brackets and angle brackets. In this case we need to track the timestamp and the words.
+            -Use indexOf() to find the positions of the brackets.
+            -Use slice() to extract the certain string such as a timestamp or word. [00:11.218] -> 00:11.218
+        
+        4c. The timestamps now need to be converted into seconds in order for it to be usable.
+            -Separate the timestamp into two parts by removing the semicolon. "00:11.218" > "00" "11.218"
+            -Convert the timestamps into seconds. (00 x 60) + 11.218 = 11.218.
+
+        4d. Push the separate words into an array that stores:
+            -The word.
+            -The timestamp of the word.
+            -The lyric line value
+
+        4e. The final result turns this:
+
+            "[00:11.218] Hold <00:11.602> me <00:11.988> close"
+
+            Into this: 
+            
+            ["Hold", 11.218, 0],
+            ["me", 11.602, 0],
+            ["close", 11.988, 0]
+
+    5. Now that the lyrics are parsed, make a timer system that synchronizes the lyrics and audio together while collecting frequency data. 
+        -This timer system will collect all frequency data of each audio track, which will then be averaged and used for the visualizers.
+
+        -It will keep track of the current playback time, comparing it against the timestamps of the LRC parser.
+
+        -It will run checks on whether it's time for the next word to be displayed. The current word that is displayed will be highlighted.
+
+        -It will run checks on whether it's time to move on to the next line, based on the third value of the LRC parser array, lineNumber. If it is, then clear the old lyrics then display the first word of the new line.
+
+    6. Create event listeners for:
+        -Play button (When play is pressed, activate all audio tracks, display the lyrics, and constantly update the frequency values).
+
+        -Pause button (When pause is pressed, disable all audio tracks, freeze the lyrics, and stop updating frequencies so the visualizers also stop).
+        
+        -Toggles for each audio track that either mutes or unmutes that specific audio track. Muting an audio track also causes their respective visualizer to cease function until it's turned back on.
+
+    7. Set up p5.js:
+        
+        7a. Using startUp function, draw the canvas that covers the width and height of users screen.
+
+        7b. Set up the draw function, which will draw everything from the background, landscapes, clouds, and visualizers.
+
+        7c. In draw function, set up the audio frequency analysers for each audio track, which will then be connected to the visualizers.
+
+        7d. Split the instrumental audio track into separate groups, which will then get their own visualizers (Low, Mid, High).
+
+    8. Create the visual elements using the p5.js library:
+
+        8a. For the dynamic background have three different transitions that goes from dusk > night > twilight.
+            -Near the final thirty seconds of the song, activate the transition that slowly changes the gradient from light to dark.
+            -The sun graphic also follows along with the dynamic background, slowly moving downward until it's gone when it reaches the timer threshold.
+
+        8b. For the frequencies, create different types of visualizers for them:
+            -Low Frequency - Radial visualizer that uses low-frequency values to change radius points around a circle.
+
+            -Mid Frequency - Particle visualizer that changes the radius of the particles that are floating upwards based on mid-frequency values.
+            
+            -High Frequency - Glow visualizer that controls the intensity of the cyan glow around the screen based on high-frequency values.
+
+    */
+
 
     const musicPlayer = document.querySelector('#musicPlayer');
     const dryVocals = document.querySelector('#dryVocals');
     const vocalFX = document.querySelector('#vocalFX');
     const backingVocals = document.querySelector('#backingVocals');
 
+    const instrumentalToggle = document.querySelector('#instrumentalToggle');
+    const dryVocalsToggle = document.querySelector('#dryVocalsToggle');
+    const vocalFXToggle = document.querySelector('#vocalFXToggle');
+    const backingVocalsToggle = document.querySelector('#backingVocalsToggle');
+
+    const menuArrow = document.querySelector('#menuArrow');
+
     const lyricText = document.querySelector('#lyricText');
     const playBtn = document.querySelector('#playBtn');
     const pauseBtn = document.querySelector('#pauseBtn');
+    const loadingMessage = document.querySelector('#loadingMessage');
     const circle = document.querySelector('#circle');
     
-
-    /*Personal audio players for each track*/
     const audioContext = new AudioContext();
     let audioBuffers = {};
     let audioSources = {};
     let isPlaying = false;
+    let audioLoaded = false;
     let startTime = 0;
     let vocalOffset = 0.28;
     let pausedAt = 0;
@@ -106,6 +486,18 @@
     let particles = [];
     let lastParticleTime = 0;
     let nextParticleDelay = 500;
+
+    //Cloud Spawning System
+    let cloudOffset = 0;
+    let clouds = [];
+    let lastCloudTime = 0;
+    let nextCloudDelay = 3000;
+
+    let stars = [];
+
+    const menuBtn = document.querySelector('#menuBtn');
+    const audioMenu = document.querySelector('#audioMenu');
+
 
     function createParticle() {
     let particle = {
@@ -119,10 +511,22 @@
 }
 
     async function loadAudio(name, file) {
+    try {
         const response = await fetch(file);
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
         const arrayBuffer = await response.arrayBuffer();
         audioBuffers[name] = await audioContext.decodeAudioData(arrayBuffer);
+
+        console.log(`${name} loaded successfully!`);
+
+    } catch (error) {
+        console.error(`Failed to load ${name}:`, error);
     }
+}
 
     async function loadAllAudio() {
         await Promise.all([
@@ -132,9 +536,17 @@
             loadAudio("backingVocals", "onandonGANG.wav")
         ]);
 
-        console.log("All audio files loaded!");
+        console.log("All audio files loaded!", audioBuffers.instrumental.duration);
+        audioLoaded = true;
+        playBtn.disabled = false;
+        loadingMessage.textContent = "Audio ready!";
+        loadingMessage.style.display = "block";
+        setTimeout(function() {
+            loadingMessage.style.display = "none";
+        }, 1500);
     }
 
+    playBtn.disabled = true;
     loadAllAudio();
 
 
@@ -145,6 +557,13 @@
         backingVocals: audioContext.createAnalyser()
     };
 
+    const trackGains = {
+        instrumental: audioContext.createGain(),
+        dryVocals: audioContext.createGain(),
+        vocalFX: audioContext.createGain(),
+        backingVocals: audioContext.createGain()
+    }
+
     const frequencyData = {
         instrumental: new Uint8Array(analysers.instrumental.frequencyBinCount),
         dryVocals: new Uint8Array(analysers.dryVocals.frequencyBinCount),
@@ -153,7 +572,8 @@
     }
 
     for (let name in analysers) {
-        analysers[name].connect(audioContext.destination);
+        analysers[name].connect(trackGains[name]);
+        trackGains[name].connect(audioContext.destination);
     }
 
     function startAllAudio() {
@@ -242,10 +662,39 @@
                 }
 
 
+                menuBtn.addEventListener('click', function() {
+                    if (getComputedStyle(audioMenu).display === "none") {
+                        audioMenu.style.display = "block";
+                        menuArrow.style.transform = "rotate(0deg)";
+                    } else {
+                        audioMenu.style.display = "none";
+                        menuArrow.style.transform = "rotate(180deg)";
+                    }
+                });
+
+                instrumentalToggle.addEventListener('change', function() {
+                    trackGains.instrumental.gain.value = instrumentalToggle.checked ? 1 : 0;
+                });
+
+                dryVocalsToggle.addEventListener('change', function() {
+                    trackGains.dryVocals.gain.value = dryVocalsToggle.checked ? 1 : 0;
+                });
+
+                vocalFXToggle.addEventListener('change', function() {
+                    trackGains.vocalFX.gain.value = vocalFXToggle.checked ? 1 : 0;
+                });
+
+                backingVocalsToggle.addEventListener('change', function() {
+                    trackGains.backingVocals.gain.value = backingVocalsToggle.checked ? 1 : 0;
+                });
 
 
                 playBtn.addEventListener("click", function() {
                     if (isPlaying) return;
+                    if (!audioLoaded) {
+                        console.log("Audio is still loading!");
+                        return;
+                    }
                     audioContext.resume().then(function() {
                         startAllAudio();
                     });
@@ -275,9 +724,22 @@
                                     const newWord = lyrics[currentWordIndex][0];
                                     setTimeout(function() {
                                         lyricText.textContent = "";
+                                        lyricText.classList.remove("lyric-animate");
+                                        void lyricText.offsetWidth;
+                                        lyricText.classList.add("lyric-animate");
+
                                         const wordSpan = document.createElement("span");
+                                        const isLastWord =
+                                            currentWordIndex === lyrics.length - 1 ||
+                                            lyrics[currentWordIndex + 1][2] !== lyrics[currentWordIndex][2];
+
+                                        if (isLastWord) {
+                                            wordSpan.classList.add("last-word");
+                                        }
+
                                         wordSpan.textContent = newWord;
                                         wordSpan.classList.add("current");
+                                        wordSpan.classList.add("word-animate");
                                         lyricText.appendChild(wordSpan);
                                         lyricText.style.opacity = "1";
 
@@ -289,13 +751,22 @@
                                     currentLineIndex = lyrics[currentWordIndex][2];
                                 } else {
                                     const previousWord = lyricText.querySelector(".current");
+                                    const isLastWord = 
+                                        currentWordIndex === lyrics.length - 1 ||
+                                        lyrics[currentWordIndex + 1][2] !== lyrics[currentWordIndex][2];
 
                                     if (previousWord) {
                                         previousWord.classList.replace("current", "sung");
                                     }
                                     const wordSpan = document.createElement("span");
-                                    wordSpan.textContent = " " + lyrics[currentWordIndex][0];
+
+                                    if (isLastWord) {
+                                        wordSpan.classList.add("last-word");
+                                    }
+
+                                    wordSpan.textContent = lyrics[currentWordIndex][0];
                                     wordSpan.classList.add("current");
+                                    wordSpan.classList.add("word-animate");
                                     lyricText.appendChild(wordSpan);
                                 }
                                 currentWordIndex++;
@@ -341,6 +812,10 @@
 
         function setup () {
             createCanvas(windowWidth, windowHeight);
+        }
+
+        function windowResized () {
+            resizeCanvas(windowWidth, windowHeight);
         }
 
         function draw() {
@@ -401,39 +876,219 @@
             let backingVocalAverage = backingVocalSum / frequencyData.backingVocals.length;
 
 
-            /*console.log(lowAverage,midAverage,highAverage);*/
+            //Dynamic Background (slowly changes color as music progresses)
+            let duskColor = color(80,45,85);
+            let nightColor = color(5,10,35);
+            let twilightColor = color(35,35,85);
 
-            background(0);
+            let currentColor = duskColor;
+            let skyTop = color(45,25,75);
+            let skyBottom = color(190,90,85);
+            let nightTop = color(3,5,25);
+            let nightBottom = color(20,25,55);
+
+            let songProgress = 0;
+
+            if (audioLoaded) {
+                if (isPlaying) {
+                    songProgress = constrain((audioContext.currentTime - startTime) / audioBuffers.instrumental.duration, 0, 1);
+                }
+
+                let remainingTime = audioBuffers.instrumental.duration * (1 - songProgress);
+                let backgroundProgress = constrain(map(remainingTime, 30, 0, 0, 1), 0, 1);
+
+                if (stars.length < 100 && random() < 0.05) {
+                    createStar();
+                }
+
+                skyTop = lerpColor(skyTop, nightTop, backgroundProgress);
+                skyBottom = lerpColor(skyBottom, nightBottom, backgroundProgress);
+
+                currentColor = lerpColor(duskColor, nightColor, backgroundProgress);
+        }
+
+            drawSkyGradient(skyTop,skyBottom);
+
+
+            // Sunset
+            noStroke();
+            fill(255, 130, 60);
+            let sunProgress = 0;
+            let backgroundProgress = 0;
+            let sunY = height * 0.72
+
+            if (audioLoaded) {
+
+            let remainingTime = audioBuffers.instrumental.duration * (1 - songProgress);
+
+            sunProgress = constrain(map(remainingTime, 30, 0, 0, 1), 0, 1);
+
+            backgroundProgress = constrain(map(remainingTime, 30, 0, 0, 1), 0, 1);
+
+            sunY = map(sunProgress, 0, 1, height * 0.72, height * 1.15);
+
+        }
+            let glowAlpha = map(backgroundProgress,0,1,1,0);
+
+            fill(255, 150, 70, 35 * glowAlpha);
+            ellipse(width / 2, sunY, 250, 250);
+
+            fill(255, 170, 90, 70);
+            ellipse(width / 2, sunY, 210, 210);
+
+            ellipse(width / 2, sunY, 180, 180);
+
+
+            for (let star of stars) {
+                noStroke();
+                let twinkle = sin(frameCount * star.twinkleSpeed + star.twinkleOffset);
+                let starBrightness = map(twinkle, -1, 1, 100, 255);
+
+                fill(starBrightness, starBrightness, starBrightness, 255 * backgroundProgress);
+                ellipse(star.x, star.y, star.size, star.size);
+            }
+
+            // Distant landscape
+            let landscapeScale = width / 950;
+            noStroke();
+            fill(35, 25, 55);
+            rect(0, height * 0.82, width, height);
+
+            // Distant hills
+            fill(45, 35, 65);
+            noStroke();
+
+            beginShape();
+            vertex(0, height * 0.82);
+            vertex(0, height * 0.72);
+            vertex(width * 0.2, height * 0.77);
+            vertex(width * 0.4, height * 0.68);
+            vertex(width * 0.65, height * 0.76);
+            vertex(width * 0.85, height * 0.70);
+            vertex(width, height * 0.75);
+            vertex(width, height);
+            endShape(CLOSE);
+
+            // Foreground hills
+            fill(25, 20, 45);
+
+            beginShape();
+            vertex(0, height * 0.88);
+            vertex(width * 0.15, height * 0.82);
+            vertex(width * 0.35, height * 0.87);
+            vertex(width * 0.6, height * 0.80);
+            vertex(width * 0.8, height * 0.86);
+            vertex(width, height * 0.81);
+            vertex(width, height);
+            vertex(0, height);
+            endShape(CLOSE);
+
+
+            // Clouds
+            noStroke();
+            fill(255, 180, 150, 90);
+
+            if (millis() - lastCloudTime > nextCloudDelay) {
+                createCloud();
+
+                lastCloudTime = millis();
+                nextCloudDelay = random(2000, 5000);
+            }
+
+            let cloudX = width * 0.30 + cloudOffset;
+
+            if (cloudX > width + 100) {
+                cloudOffset = -width * 0.30 - 100;
+            }
+
+            let cloudY = height * 0.25;
+
+            drawCloud(cloudX, height * 0.25);
+            for (let i = clouds.length - 1; i >= 0; i--) {
+                let cloud = clouds[i];
+
+                cloud.x -= cloud.speed;
+
+                drawCloud(cloud.x, cloud.y, cloud.shape, cloud.opacity, cloud.shape, cloud.warmth, cloud.size);
+
+                if (cloud.x < -200) {
+                    clouds.splice(i, 1);
+                }
+            }
+
+            if (!instrumentalToggle.checked) {
+                particles = [];
+            }
 
 
             // Low frequencies (Radial Visualizer)
-            fill(255, 120, 40);
-            noStroke();
+                fill(255, 120, 40);
+                noStroke();
 
-            let bassSize = lowAverage * 5;
+                let bassSize = lowAverage * 5;
 
-            push();
-            translate(width / 2, height / 2);
-            stroke(255, 120, 40);
-            strokeWeight(3);
+                push();
+                translate(width / 2, height / 2);
+                stroke(255, 120, 40);
+                strokeWeight(8);
 
-            beginShape();
-            noFill();
-    
-            for (let i = 0; i < 360; i += 5) {
-                let halfIndex = i <= 180 ? i : 360 - i;
-                let frequencyIndex = 1 + Math.floor((halfIndex / 180) * (third - 2));
-                let lineSize = frequencyData.instrumental[frequencyIndex] * 0.75;
-                let angle = radians(i);
-                let radius = 80 + lineSize;
-                let x = cos(angle) * radius;
-                let y = sin(angle) * radius;
-                curveVertex(x,y);
-                
-            }
-       
-            endShape(CLOSE);
-            pop();
+                let gradientColors = [
+                    color(255, 120, 40),  // Orange
+                    color(255, 80, 150),  // Pink
+                    color(150, 70, 255)   // Purple
+                ];
+
+                                
+                let radialPoints = [];
+
+                for (let i = 0; i < 360; i += 5) {
+                    let halfIndex = i <= 180 ? i : 360 - i;
+                    let frequencyIndex = 1 + Math.floor((halfIndex / 180) * (third - 2));
+                    let lineSize = frequencyData.instrumental[frequencyIndex] * 0.75;
+                    let angle = radians(i);
+                    let gradientPosition = map(sin(angle), -1, 1, 0, 1);
+                    let gradientColor;
+
+                    if (gradientPosition < 0.5) {
+                        gradientColor = lerpColor(
+                            gradientColors[0],
+                            gradientColors[1],
+                            gradientPosition * 2
+                        );
+                    } else {
+                        gradientColor = lerpColor(
+                            gradientColors[1],
+                            gradientColors[2],
+                            (gradientPosition - 0.5) * 2
+                        );
+                    }
+
+                    let radius;
+
+                    if (instrumentalToggle.checked) {
+                        radius = 270 + lineSize;
+                    } else {
+                        radius = 270;
+                    }
+
+                    stroke(gradientColor);
+                    let x = cos(angle) * radius;
+                    let y = sin(angle) * radius;
+                    radialPoints.push({x,y,gradientColor});
+                    curveVertex(x,y);
+                    
+                }
+           
+                for (let i = 0; i < radialPoints.length; i++) {
+                    let current = radialPoints[i];
+                    let next = radialPoints[(i + 1) % radialPoints.length];
+
+                    stroke(current.gradientColor);
+                    line(current.x, current.y, next.x, next.y);
+                }
+
+                pop();
+        
 
 
             // Mid frequencies (Particle Visualizer)
@@ -458,65 +1113,62 @@
                 }
 
             }
-
-          
-
-
             
-
             // High frequencies
-            let glowIntensity = map(highAverage, 0, 0.10, 0, 120);
-            noFill();
+            if (instrumentalToggle.checked) {
+                let glowIntensity = map(highAverage, 0, 0.10, 0, 120);
+                noFill();
 
-            let gradient = drawingContext.createRadialGradient(
-                width / 2, height / 2, width * 0.35,
-                width / 2, height / 2, width * 0.75
-            );
+                let gradient = drawingContext.createRadialGradient(
+                    width / 2, height / 2, width * 0.35,
+                    width / 2, height / 2, width * 0.75
+                );
 
-            gradient.addColorStop(0, "rgba(0, 220, 255, 0)");
-            gradient.addColorStop(1, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);;
+                gradient.addColorStop(0, "rgba(0, 220, 255, 0)");
+                gradient.addColorStop(1, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);;
 
-            drawingContext.fillStyle = gradient;
-            drawingContext.fillRect(0, 0, width, height);
+                drawingContext.fillStyle = gradient;
+                drawingContext.fillRect(0, 0, width, height);
 
-            // Top edge
-            let topGlow = drawingContext.createLinearGradient(0, 0, 0, 80);
-            topGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
-            topGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+                // Top edge
+                let topGlow = drawingContext.createLinearGradient(0, 0, 0, 80);
+                topGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                topGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
-            // Bottom edge
-            let bottomGlow = drawingContext.createLinearGradient(0, height, 0, height - 80);
-            bottomGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
-            bottomGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+                // Bottom edge
+                let bottomGlow = drawingContext.createLinearGradient(0, height, 0, height - 80);
+                bottomGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                bottomGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
-            // Left edge
-            let leftGlow = drawingContext.createLinearGradient(0, 0, 80, 0);
-            leftGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
-            leftGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+                // Left edge
+                let leftGlow = drawingContext.createLinearGradient(0, 0, 80, 0);
+                leftGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                leftGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
-            // Right edge
-            let rightGlow = drawingContext.createLinearGradient(width, 0, width - 80, 0);
-            rightGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.3})`);
-            rightGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
+                // Right edge
+                let rightGlow = drawingContext.createLinearGradient(width, 0, width - 80, 0);
+                rightGlow.addColorStop(0, `rgba(0, 220, 255, ${glowIntensity / 255 * 0.08})`);
+                rightGlow.addColorStop(1, "rgba(0, 220, 255, 0)");
 
-            drawingContext.fillStyle = topGlow;
-            drawingContext.fillRect(0, 0, width, 80);
+                drawingContext.fillStyle = topGlow;
+                drawingContext.fillRect(0, 0, width, 80);
 
-            drawingContext.fillStyle = bottomGlow;
-            drawingContext.fillRect(0, height - 80, width, 80);
+                drawingContext.fillStyle = bottomGlow;
+                drawingContext.fillRect(0, height - 80, width, 80);
 
-            drawingContext.fillStyle = leftGlow;
-            drawingContext.fillRect(0, 0, 80, height);
+                drawingContext.fillStyle = leftGlow;
+                drawingContext.fillRect(0, 0, 80, height);
 
-            drawingContext.fillStyle = rightGlow;
-            drawingContext.fillRect(width - 80, 0, 80, height);
+                drawingContext.fillStyle = rightGlow;
+                drawingContext.fillRect(width - 80, 0, 80, height);
+        }
 
 
             //Dry Vocals (Frequency Bar)
             fill(80, 160, 255);
             noStroke();
 
-            let barWidth = 4;
+            let barWidth = 10;
             let spacing = 3;
             let barCount = 64;
             let step = Math.floor(300 / barCount);
@@ -526,7 +1178,9 @@
             for (let i = 0; i < barCount; i++) {
                 let frequencyIndex = i * step;
                 let amplitude = frequencyData.dryVocals[frequencyIndex];
-                let barHeight = map(amplitude, 0, 255, 0, 150);
+                let barHeight = dryVocalsToggle.checked
+                    ? map(amplitude, 0, 255, 0, 150)
+                    : 10;
 
                 let x = startX + i * (barWidth + spacing);
                 let y = height / 2 - barHeight / 2;
@@ -546,7 +1200,9 @@
             for (let i = 0; i < barCount; i++) {
                 let frequencyIndex = i * step;
                 let amplitude = frequencyData.vocalFX[frequencyIndex];
-                let barHeight = map(amplitude, 0, 255, 0, 150);
+                let barHeight = vocalFXToggle.checked
+                    ? map(amplitude, 0, 255, 0, 150)
+                    : 10;
 
                 let x = startX + i * (barWidth + spacing);
                 let y = height / 2 - barHeight / 2;
@@ -567,7 +1223,9 @@
             for (let i = 0; i < barCount; i++) {
                 let frequencyIndex = i * step;
                 let amplitude = frequencyData.backingVocals[frequencyIndex];
-                let barHeight = map(amplitude, 0, 255, 0, 150);
+                let barHeight = backingVocalsToggle.checked
+                    ? map(amplitude, 0, 255, 0, 150)
+                    : 10;
 
                 let x = startX + i * (barWidth + spacing);
                 let y = height / 2 - barHeight / 2;
@@ -580,6 +1238,115 @@
             line(startX, height / 2, startX + totalWidth, height / 2);
 
         }
+
+    //Draws cloud with three shape patterns.
+    function drawCloud(cloudX, cloudY, cloudShape, cloudOpacity, cloudShape, cloudWarmth, cloudSize) {
+        push();
+        translate(cloudX, cloudY);
+        scale(cloudSize);
+        beginShape();
+
+            let coolCloud = color(170, 155, 210);
+            let warmCloud = color(255, 180, 150);
+
+            let cloudColor = lerpColor(coolCloud, warmCloud, cloudWarmth);
+
+            fill(red(cloudColor), green(cloudColor), blue(cloudColor), cloudOpacity);
+
+            vertex(cloudX - 80, cloudY + 15);
+
+
+            switch (cloudShape) {
+                case 0:
+                    beginShape();
+
+                    vertex(-80,15);
+
+                    bezierVertex(-100, -5, -75, -35, -45, -20);
+
+                    bezierVertex(-35, -65, 15, -65, 25, -25);
+
+                    bezierVertex(65, -40, 85, -5, 65, 15);
+
+                    bezierVertex(35, 30, -45, 30, -80, 15);
+
+                    endShape(CLOSE);
+                    break;
+                case 1:
+                    beginShape();
+
+                    vertex(-100, 10);
+
+                    bezierVertex(-115, -10, -80, -35, -50, -15);
+
+                    bezierVertex(-30, -45, 10, -40, 25, -15);
+
+                    bezierVertex(55, -30, 95, -10, 90, 10);
+
+                    bezierVertex(50, 25, -55, 25, -100, 10);
+
+                    endShape(CLOSE);
+                    break;
+
+                case 2:
+                   beginShape();
+
+                    vertex(-65, 15);
+
+                    bezierVertex(-100, -5, -70, -45, -35, -30);
+
+                    bezierVertex(-35, -85, 25, -85, 35, -35);
+
+                    bezierVertex(80, -50, 100, -5, 65, 15);
+
+                    bezierVertex(30, 30, -30, 30, -65, 15);
+
+                    endShape(CLOSE);
+                    break;
+            }
+
+            pop();
+    }
+
+    function createCloud() {
+    let cloud = {
+        x: width + 100,
+        y: random(height * 0.15, height * 0.55),
+        speed: random(0.5, 1.5),
+        size: random(0.6, 1.2),
+        opacity: random(40,110),
+        warmth: random(0,1),
+        shape: Math.floor(random(3))
+    };
+
+        clouds.push(cloud);
+    }
+
+    function drawSkyGradient(topColor, bottomColor) {
+    for (let y = 0; y < height; y++) {
+        let amount = y / height;
+        let gradientColor = lerpColor(topColor, bottomColor, amount);
+
+        stroke(gradientColor);
+        line(0, y, width, y);
+    }
+}
+    
+    function createStar() {
+        let starX = random(width);
+        let starY = random(height * 0.05, height * 0.65);
+        let starSize = random(1,4);
+
+        stars.push({
+            x: starX,
+            y: starY,
+            size: starSize,
+            twinkleSpeed: random(0.02, 0.05),
+            twinkleOffset: random(TWO_PI)
+        });
+}
+    
+
 
     </script>
 
